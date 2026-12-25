@@ -96,7 +96,11 @@ test('memory dialog never scrolls horizontally',async({page})=>{
 test('winter album and sealed letter on mobile',async({page})=>{
  await page.setViewportSize({width:375,height:812});
  await setup(page,{count:1});
- await page.getByText('Начать →',{exact:true}).click();
+ const decorations=page.locator('.winter-tools summary');
+ await decorations.click();
+ await expect(page.getByRole('button',{name:/Ёлка/}).first()).toBeVisible();
+ await decorations.click();
+ await page.getByText('Смотреть →',{exact:true}).click();
  await expect(page.getByText('Шутка про кота')).toBeVisible();
  await page.getByText('К финалу').click();
  await page.keyboard.press('Escape');

@@ -29,9 +29,9 @@ export default function YearTogether({data,now,plan,jokes}:{jokes?:Record<string
  const close = ()=>setStep(-1);
  return <>
   <button className="year-invite" onClick={()=>setStep(0)}>
-   <span><span className="eyebrow">Наш {year} · Моментов за год — {entries.length}</span>
-   <strong>Наш год в кадрах</strong>Новогодний спецвыпуск · С комментариями за кадром</span>
-   <b>Начать →</b>
+   <span className="eyebrow">Декабрь · {year}</span>
+   <strong>Наш год в кадрах</strong>
+   <b>Смотреть →</b>
   </button>
   {step>=0 && <Modal title={'Наш '+year} onClose={close}>
    <div className="year-story" aria-live="polite">

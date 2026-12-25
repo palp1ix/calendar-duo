@@ -40,14 +40,15 @@ export default function Winter({season,update}:{season:Season;update:(s:Season)=
   }catch{fail(true)}finally{lock(false)}
  }
  return <div className="winter-tools">
-  <button onClick={()=>open('letter')}>✉ Тайное письмо</button>
-  <button onClick={()=>open('capsule')}>⌛ Капсула времени</button>
+  <button onClick={()=>open('letter')}><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 7 9-7"/></svg>Тайное письмо</button>
+  <button onClick={()=>open('capsule')}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Капсула времени</button>
+  <details><summary><svg viewBox="0 0 24 24"><path d="m12 2 6 9h-3l5 7H4l5-7H6zM12 18v4"/></svg>Украшения</summary>
   <div aria-label="Украшения дома" role="group">
    {Object.entries(decor).map(([id,label])=>{
     const on=season.items[id as keyof typeof decor];
     return <button key={id} disabled={busy} aria-pressed={on} onClick={()=>send(id,'',!on)}>{on?'✓ ':'＋ '}{label}</button>
    })}
-  </div>
+  </div></details>
   {error&&!kind&&<span role="alert">Не удалось обновить дом</span>}
   {kind&&<Modal title={kind==='letter'?'Тайное письмо':'Капсула времени'} onClose={()=>{if(!busy){open(null);fail(false)}}}>
    <p>{kind==='letter'?'Письмо прочитает только твоя половинка. Открытие 1 января 2027':'Ваши послания увидите оба. Открытие 31 декабря 2027'} в 00:00 по Минску.</p>
