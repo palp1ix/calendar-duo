@@ -12,6 +12,7 @@ async function setup(page:Page,{fail=false,count=12}={}){
  if(url.pathname.includes('/object/authenticated/memories/')){downloads.push(url.pathname);expect(req.headers().authorization).toBe('Bearer photo-test');if(failNext){failNext=false;await route.fulfill({status:503,body:'Unavailable'});return}const uploaded=uploads.find(u=>url.pathname.endsWith(u.path));await route.fulfill({status:200,contentType:uploaded?.type||'image/png',body:uploaded?.bytes||pixel});return}
  if(url.pathname.startsWith('/storage/v1/object/memories/')){if(req.method()==='POST')uploads.push({path:url.pathname.split('/memories/')[1],bytes:req.postDataBuffer()!,type:req.headers()['content-type']});await route.fulfill({status:200,contentType:'application/json',body:'{}'});return}
  if(table==='profiles')result=[{id:uid,slot:1,name:'Саша',hair:'#000000',outfit:'#76896a',hairstyle:'short',travel:35,prep:10,return_buffer:0,together_until:null},{id:other,slot:2,name:'Маша',hair:'#000000',outfit:'#bd8271',hairstyle:'long',travel:20,prep:10,return_buffer:0,together_until:null}];
+ if(table==='winter_2026'){const {action}=req.postDataJSON();result={items:{tree:true,gifts:true,lights:true},jokes:{'memory-0':'Шутка про кота'},letter:false,capsule:false,mail:action==='letter'?[{kind:'letter',mine:true,body:null}]:[]}}
  if(table==='get_home')result=home.snapshot();
  if(table==='story_action')result={since:null,sessions:[],letters:[],server_now:new Date().toISOString()};
  if(table==='meetings')result=meetings;
@@ -91,4 +92,16 @@ test('memory dialog never scrolls horizontally',async({page})=>{
   expect(await dialog.evaluate(el=>el.scrollLeft)).toBe(0);
   await dialog.locator('summary').click();
  }
+});
+test('winter album and sealed letter on mobile',async({page})=>{
+ await page.setViewportSize({width:375,height:812});
+ await setup(page,{count:1});
+ await page.getByText('Начать →',{exact:true}).click();
+ await expect(page.getByText('Шутка про кота')).toBeVisible();
+ await page.getByText('К финалу').click();
+ await page.keyboard.press('Escape');
+ await page.getByText('Тайное письмо',{exact:false}).first().click();
+ await page.getByLabel('Текст послания').fill('С новым годом');
+ await page.getByRole('button',{name:'Запечатать',exact:true}).click();
+ await expect(page.getByText(/Твоё послание запечатано/)).toBeVisible();
 });

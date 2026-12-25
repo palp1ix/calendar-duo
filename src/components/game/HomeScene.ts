@@ -5,6 +5,7 @@ import {furnishings,plantSpot} from '../../lib/game/layout';
 import {kitchenOf} from '../../lib/game/construction';
 
 export type SceneBridge = {
+  winter?:()=>import('../Winter').Season['items']|undefined;
   world: () => RoomWorld;
   profiles: () => Profile[];
   update: (time: number, delta: number) => void;
@@ -75,12 +76,14 @@ export class HomeScene extends Phaser.Scene {
       box(38,187,35,30,0xc3a176);rect(54,189,3,26,0xe6ca9b);
       box(77,202,25,24,0xc9aa80);rect(89,204,2,20,0xe6ca9b);
     }
+    const tick=this.bridge.reduced()?0:this.time.now;
     for(const f of furnishings(home)) {
       if(f.kind==='tree')continue;
       const {x,y,w:width,h:height}=f;
       if(f.id==='window'){
         box(x,y,width,height,w.night?0x59697b:0xbfd4c6);rect(x+width/2,y+2,3,height-4,0xf3e9d4);rect(x+2,y+height/2,width-4,3,0xf3e9d4);
         rect(x-3,y-3,width+6,4,0x927957);rect(x-2,y,11,height,0xd4ab8b);rect(x+width-9,y,11,height,0xd4ab8b);
+        if(this.bridge.winter?.())for(let j=0;j<20;j++)rect(x+13+j*23%73,y+4+(j*17+tick/75)%54,2,2,0xfffdf5);
         rect(x+70,y+12,7,7,0xf7e7b4);
       } else if(f.id==='lamp'){
         rect(x+12,y+15,3,height-15,0x897554);rect(x+2,y+height-4,width-4,4,0x897554);box(x,y,width,20,f.color);
@@ -114,6 +117,36 @@ export class HomeScene extends Phaser.Scene {
       } else {
         box(x,y,width,height>40?13:height,f.color);rect(x+4,y+13,4,Math.max(10,height-13),0x927450);rect(x+width-8,y+13,4,Math.max(10,height-13),0x927450);
         if(f.id.startsWith('study'))box(x+18,y-20,34,25,0xadc3af);
+      }
+    }
+    const decor=this.bridge.winter?.();
+    const lights=[0xffd074,0xe66c60,0x93d8cb,0xffefcf];
+    if(decor?.lights){
+      for(let i=0;i<56;i++){
+        const x=16+i*8,y=9+Math.round(8*Math.abs(Math.sin(i*Math.PI/14)));
+        rect(x,y,8,2,0x305b4b);
+        if(i%2===0){
+          const c=lights[(i/2)%4];
+          g.fillStyle(c,.22+.1*Math.cos(i+tick/600));g.fillCircle(x+4,y+6,8);
+          rect(x+2,y+2,4,6,c);rect(x+3,y+3,2,2,0xffffef);
+        }
+      }
+    }
+    if(home.location==='living'){
+      if(decor?.tree){
+        rect(366,87,9,21,0x845339);
+        for(let n=2;n>=0;n--){
+          for(let row=0;row<8;row++){
+            const size=4+row*(2+n);
+            rect(370-size,35+n*16+row*4,size*2,5,row===7?0x174435:n%2?0x36715b:0x295d50);
+          }
+          for(let i=-1;i<=1;i++)rect(368+i*(10+n*4),55+n*16-4*Math.abs(i),5,5,lights[(n+i+1)%4]);
+        }
+        rect(368,23,4,16,0xffca61);rect(362,29,16,4,0xffca61);rect(366,27,8,8,0xffe491);
+      }
+      if(decor?.gifts)for(let i=0;i<3;i++){
+        const x=347+i*19,y=101+(i%2)*6;
+        box(x,y,18,16,i===1?0x538684:0xb94641);rect(x+7,y-3,4,19,0xffda86);rect(x-1,y+3,20,3,0xffda86);
       }
     }
     // Earned decorations remain visible after the engine migration.

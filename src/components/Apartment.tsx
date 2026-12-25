@@ -19,14 +19,14 @@ const noMeetings:Meeting[]=[];
 function legacyHome(meetings:Meeting[],demo:boolean){try{const raw=demo?null:localStorage.getItem(HOME_KEY)||localStorage.getItem(LEGACY_HOME_KEY);return raw?loadHome(raw,Date.now(),meetings):null}catch{return null}}
 const activities:Record<Activity,string>={wander:'Топает по делам',tea:'Чайный перерыв',sofa:'Отдыхает',study:'Делает вид, что учится',dance:'Дискотека в носках',tv:'Смотрит что-то странное',plant:'Совещание с растениями'};
 type Bubble={text:string;actor?:number;point?:Point;pet?:boolean};
-export default function Apartment({profiles,meetings=noMeetings,onInteract,together=false,celebrate=0,demo=false,sharedHome=null,onHomeChange,refreshHome,connectionError=''}:{connectionError?:string;sharedHome?:HomeSnapshot|null;onHomeChange?:(home:HomeSnapshot)=>void;refreshHome?:()=>Promise<void>;profiles:Profile[];meetings?:Meeting[];onInteract:(kind:string)=>void;together?:boolean;celebrate?:number;demo?:boolean}){
+export default function Apartment({winter,profiles,meetings=noMeetings,onInteract,together=false,celebrate=0,demo=false,sharedHome=null,onHomeChange,refreshHome,connectionError=''}:{winter?:import('./Winter').Season['items'];connectionError?:string;sharedHome?:HomeSnapshot|null;onHomeChange?:(home:HomeSnapshot)=>void;refreshHome?:()=>Promise<void>;profiles:Profile[];meetings?:Meeting[];onInteract:(kind:string)=>void;together?:boolean;celebrate?:number;demo?:boolean}){
  const [gardenSpecies,setGardenSpecies]=useState<PlantId|undefined>();
  const [placement,setPlacement]=useState<Placement>('catalog'),[kitchenStyle,setKitchenStyle]=useState<KitchenStyle>('sage');
  const [initialWorld]=useState(()=>createWorld(sharedHome?structuredClone(sharedHome.state):undefined));
- const gameRoot=useRef<HTMLDivElement>(null),phaserHost=useRef<HTMLDivElement>(null),sceneRef=useRef<HTMLDivElement>(null),worldRef=useRef(initialWorld),propsRef=useRef({profiles,together,demo,onHomeChange,refreshHome}),dirty=useRef(true);
+ const gameRoot=useRef<HTMLDivElement>(null),phaserHost=useRef<HTMLDivElement>(null),sceneRef=useRef<HTMLDivElement>(null),worldRef=useRef(initialWorld),propsRef=useRef({winter,profiles,together,demo,onHomeChange,refreshHome}),dirty=useRef(true);
  const fullscreen=useGameFullscreen(gameRoot),[engineError,setEngineError]=useState('');
  const activateRef=useRef<(id:string)=>void>(()=>{});
- propsRef.current={profiles:[...profiles].sort((a,b)=>a.slot-b.slot),together,demo,onHomeChange,refreshHome};
+ propsRef.current={winter,profiles:[...profiles].sort((a,b)=>a.slot-b.slot),together,demo,onHomeChange,refreshHome};
  const [frame,setFrame]=useState(()=>({actors:initialWorld.actors.map(a=>({...a})),cat:{...initialWorld.cat},selected:0}));
  const [bubble,setBubble]=useState<Bubble|null>(null),[party,setParty]=useState(false),[night,setNight]=useState(initialWorld.night),[pets,setPets]=useState(0);
  const [panel,setPanel]=useState<WorkshopPanel>(null),[nursery,setNursery]=useState(false),[busy,setBusy]=useState(false),[syncError,setSyncError]=useState(''),[localClock,setLocalClock]=useState(()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}));
@@ -100,7 +100,7 @@ export default function Apartment({profiles,meetings=noMeetings,onInteract,toget
    }
    void import('./game/HomeScene').then(({startHomeGame})=>{
      if(cancelled)return;
-     game=startHomeGame(host,{world:()=>worldRef.current,profiles:()=>propsRef.current.profiles,update:loop,reduced:()=>reduced.matches,ready:()=>setEngineError(''),tap:(x,y)=>{
+     game=startHomeGame(host,{winter:()=>propsRef.current.winter,world:()=>worldRef.current,profiles:()=>propsRef.current.profiles,update:loop,reduced:()=>reduced.matches,ready:()=>setEngineError(''),tap:(x,y)=>{
        const w=worldRef.current;if(!canEnter(w.home,w.home.location)||(!propsRef.current.demo&&revision.current<0))return;
        const p={x,y},hit=roomHit(w,p);
        if(hit==='floor'){command(w,w.selected,'wander',p);setBubble(null);dirty.current=true;}
